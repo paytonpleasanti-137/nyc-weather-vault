@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NYC Climatological Summary - New York State Climatological Data Node</title>
+    
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <style>
+        :root {
+            --nys-blue: #002d62;
+            --nys-gold: #f2a900;
+            --nys-gold-hover: #d99700;
+            --border-grey: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-muted: #475569;
+            --text-light: #64748b;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            font-family: 'Inter', Arial, sans-serif;
+            line-height: 1.6;
+            padding-bottom: 4rem;
+        }
+        
+        /* NY.gov Institutional Top Header */
+        header {
+            background-color: #ffffff;
+            border-bottom: 3px solid var(--nys-blue);
+            padding: 1.25rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        
+        .ny-state-banner {
+            background-color: var(--nys-blue);
+            color: #ffffff;
+            font-weight: 800;
+            padding: 0.6rem 1.25rem;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .divider-line {
+            width: 2px;
+            height: 35px;
+            background-color: var(--nys-blue);
+        }
+        
+        .brand-title {
+            color: var(--nys-blue);
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+        
+        .btn-download {
+            background-color: var(--nys-gold);
+            color: var(--nys-blue);
+            border: 2px solid var(--nys-blue);
+            padding: 0.8rem 1.6rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .btn-download:hover {
+            background-color: var(--nys-gold-hover);
+            color: var(--nys-blue);
+        }
+        
+        /* Primary Title Banner */
+        .title-banner {
+            max-width: 1400px;
+            margin: 3rem auto 1.5rem auto;
+            padding: 0 2.5rem;
+        }
+        
+        .title-banner h2 {
+            color: var(--nys-blue);
+            font-size: 2.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.4rem;
+        }
+        
+        .title-banner p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        /* Interactive Control Bar CSS */
+        .control-bar-container {
+            max-width: 1400px;
+            margin: 0 auto 2.5rem auto;
+            padding: 0 2.5rem;
+        }
+        
+        .control-bar {
+            background-color: #ffffff;
+            border: 1px solid var(--border-grey);
+            border-radius: 4px;
+            padding: 1.25rem 1.75rem;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 3rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
+        }
+        
+        .control-group label {
+            color: var(--nys-blue);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .select-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 260px;
+        }
+        
+        .nys-select {
+            width: 100%;
+            padding: 0.55rem 2.5rem 0.55rem 0.85rem;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            border: 1px solid var(--border-grey);
+            border-radius: 4px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+        
+        .nys-select:focus {
+            outline: none;
+            border-color: var(--nys-blue);
+        }
+        
+        /* Select custom arrow */
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0.95rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--nys-blue);
+            pointer-events: none;
+        }
+        
+        .segmented-control {
+            display: flex;
+            border: 2px solid var(--nys-blue);
+            border-radius: 4px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        
+        .segment-btn {
+            background-color: #ffffff;
+            color: var(--nys-blue);
+            border: none;
+            padding: 0.5rem 1.25rem;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        
+        .segment-btn:hover:not(.active) {
+            background-color: #f1f5f9;
+        }
+        
+        .segment-btn.active {
+            background-color: var(--nys-blue);
+            color: #ffffff;
+        }
+        
+        /* Popular Services Grid Layout (NYS Style) */
+        .metrics-grid {
+            max-width: 1400px;
+            margin: 0 auto 3rem auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding: 0 2.5rem;
+        }
+        
+        .metric-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-grey);
+            border-radius: 4px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .metric-card:hover {
+            border-color: var(--nys-blue);
+            box-shadow: 0 4px 10px rgba(0, 45, 98, 0.08);
+        }
+        
+        .metric-card-inner {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+        }
+        
+        .metric-icon {
+            color: var(--nys-blue);
+            font-size: 1.8rem;
+            margin-top: 0.15rem;
+        }
+        
+        .metric-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+        
+        .metric-value {
+            color: var(--nys-blue);
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        
+        .metric-date {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: block;
+        }
+        
+        /* Dashboard Charts Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2.5rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+        
+        .chart-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-grey);
+            border-radius: 4px;
+            padding: 2.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+        
+        .chart-card.full-width {
+            grid-column: span 2;
+        }
+        
+        .chart-header {
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--nys-blue);
+            padding-left: 0.9rem;
+        }
+        
+        .chart-header h2 {
+            color: var(--nys-blue);
+            font-size: 1.35rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.2px;
+            margin-bottom: 0.2rem;
+        }
+        
+        .chart-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-card.full-width {
+                grid-column: span 1;
+            }
+            header {
+                padding: 1.25rem 1.5rem;
+            }
+            .title-banner, .control-bar-container, .metrics-grid, .main-container {
+                padding: 0 1.5rem;
+            }
+            .control-bar {
+                gap: 1.5rem;
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Official NYS Header -->
+    <header>
+        <div class="brand-container">
+            <div class="ny-state-banner">NEW YORK STATE</div>
+            <div class="divider-line"></div>
+            <div class="brand-title">Climatological Data Node</div>
+        </div>
+        <a href="nyc_historical_weather.csv" download class="btn-download">
+            <i class="fa-solid fa-download"></i> Download Raw CSV Dataset
+        </a>
+    </header>
+
+    <!-- Primary Title Banner -->
+    <div class="title-banner">
+        <h2>New York City Climatological Summary</h2>
+        <p>Comprehensive 10-Year Daily Meteorological Observations and Analysis (2016-2025)</p>
+    </div>
+
+    <!-- Interactive Filter Control Bar (NYS style) -->
+    <div class="control-bar-container">
+        <div class="control-bar">
+            <div class="control-group">
+                <label for="year-select">Filter by Year</label>
+                <div class="select-wrapper">
+                    <select id="year-select" class="nys-select">
+                        <option value="all">All Years (Decade View)</option>
+                        <option value="2016">2016</option>
+                        <option value="2017">2017</option>
+                        <option value="2018">2018</option>
+                        <option value="2019">2019</option>
+                        <option value="2020">2020</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>Measurement System</label>
+                <div class="segmented-control">
+                    <button type="button" class="segment-btn active" data-unit="imperial" id="btn-imperial">Imperial (°F, in)</button>
+                    <button type="button" class="segment-btn" data-unit="metric" id="btn-metric">Metric (°C, mm)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metrics Summary (Popular Services Card Style) -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-card-inner">
+                <div class="metric-icon"><i class="fa-solid fa-temperature-arrow-up"></i></div>
+                <div class="metric-info">
+                    <p class="metric-label" id="label-hottest">Decade Hottest Day</p>
+                    <h3 class="metric-value" id="val-hottest">---</h3>
+                    <span class="metric-date" id="date-hottest">---</span>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-inner">
+                <div class="metric-icon"><i class="fa-solid fa-temperature-arrow-down"></i></div>
+                <div class="metric-info">
+                    <p class="metric-label" id="label-coldest">Decade Coldest Day</p>
+                    <h3 class="metric-value" id="val-coldest">---</h3>
+                    <span class="metric-date" id="date-coldest">---</span>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-inner">
+                <div class="metric-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                <div class="metric-info">
+                    <p class="metric-label" id="label-wettest">Decade Wettest Day</p>
+                    <h3 class="metric-value" id="val-wettest">---</h3>
+                    <span class="metric-date" id="date-wettest">---</span>
+                </div>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-card-inner">
+                <div class="metric-icon"><i class="fa-solid fa-snowflake"></i></div>
+                <div class="metric-info">
+                    <p class="metric-label" id="label-snowiest">Decade Snowiest Day</p>
+                    <h3 class="metric-value" id="val-snowiest">---</h3>
+                    <span class="metric-date" id="date-snowiest">---</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Container Section -->
+    <div class="main-container">
+        <div class="dashboard-grid">
+            
+            <!-- YoY Temperature Extremes (Line/Bar chart) -->
+            <div class="chart-card full-width" id="chart-temp-card">
+                <div class="chart-header">
+                    <h2>Year-over-Year Temperature Extremes</h2>
+                    <p>Annual peak heat vs deep freeze values compared to counts of extreme hot/freezing days</p>
+                </div>
+                <div id="chart-temp"></div>
+            </div>
+            
+            <!-- Precipitation Anomalies (Bar chart) -->
+            <div class="chart-card" id="chart-precip-card">
+                <div class="chart-header">
+                    <h2>Precipitation Anomalies</h2>
+                    <p>Deviations (in) from the 10-year average annual precipitation (---)</p>
+                </div>
+                <div id="chart-precip"></div>
+            </div>
+            
+            <!-- Snowfall Trends (Area chart) -->
+            <div class="chart-card" id="chart-snow-card">
+                <div class="chart-header">
+                    <h2>Annual Snowfall Volumes & Days</h2>
+                    <p>Total accumulated snowfall (in) vs count of snowy days per winter season</p>
+                </div>
+                <div id="chart-snow"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Data database injected from Python pipeline
+        const weatherData = {"all": {"records": {"hottest": {"val": 106.6, "date": "July 28, 2016"}, "coldest": {"val": -1.8, "date": "February 14, 2016"}, "wettest": {"val": 7.15, "date": "September 01, 2021"}, "snowiest": {"val": 26.8, "date": "January 23, 2016"}}, "mean_annual_precip": 37.004, "charts": {"categories": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "temp": {"max": [106.6, 101.9, 100.5, 104.4, 102.4, 101.5, 96.5, 97.2, 97.6, 98.4], "min": [-1.8, 6.6, 9.5, -0.2, 8.3, 9.2, 6.0, 9.3, 1.8, 7.8], "hot_days": [27, 19, 23, 22, 29, 17, 22, 21, 21, 24], "freeze_days": [72, 66, 57, 52, 69, 67, 59, 60, 59, 60]}, "precip": {"anomaly": [-8.0, 5.26, -7.67, 6.87, 3.7, 3.72, -3.56, -8.7, 8.03, 0.39]}, "snow": {"total": [56.78, 45.76, 30.95, 24.46, 28.17, 40.97, 18.78, 27.99, 14.87, 25.15], "days": [20, 21, 16, 10, 15, 24, 15, 13, 11, 12]}}}, "2016": {"records": {"hottest": {"val": 106.6, "date": "July 28, 2016"}, "coldest": {"val": -1.8, "date": "February 14, 2016"}, "wettest": {"val": 1.72, "date": "July 15, 2016"}, "snowiest": {"val": 26.8, "date": "January 23, 2016"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [54.8, 56.4, 70.3, 80.5, 88.3, 100.4, 106.6, 97.0, 89.8, 78.2, 62.9, 55.8], "min": [7.9, -1.8, 18.7, 40.7, 51.8, 65.9, 67.7, 58.1, 42.0, 41.0, 28.5, 16.3], "hot_days": [0, 0, 0, 0, 0, 8, 15, 4, 0, 0, 0, 0], "freeze_days": [23, 18, 6, 0, 0, 0, 0, 0, 0, 0, 4, 21]}, "precip": {"totals": [1.24, 4.78, 2.51, 2.13, 1.92, 2.88, 3.2, 2.29, 2.1, 2.45, 1.43, 2.07], "anomaly": [-1.78, 1.65, -0.71, -0.61, -0.74, -0.31, 0.22, -1.18, -1.32, -0.44, -1.85, -0.93]}, "snow": {"total": [44.11, 2.18, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.49], "days": [9, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]}}}, "2017": {"records": {"hottest": {"val": 101.9, "date": "July 15, 2017"}, "coldest": {"val": 6.6, "date": "January 17, 2017"}, "wettest": {"val": 1.89, "date": "June 14, 2017"}, "snowiest": {"val": 7.97, "date": "February 21, 2017"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [61.9, 65.3, 68.0, 84.6, 87.5, 92.9, 101.9, 98.6, 89.8, 80.0, 65.4, 59.8], "min": [6.6, 13.8, 19.0, 41.2, 52.6, 58.6, 62.6, 57.7, 47.9, 29.1, 28.7, 12.3], "hot_days": [0, 0, 0, 0, 0, 3, 10, 6, 0, 0, 0, 0], "freeze_days": [21, 13, 8, 0, 0, 0, 0, 0, 0, 1, 1, 22]}, "precip": {"totals": [2.89, 4.63, 5.09, 1.63, 2.36, 4.15, 4.43, 4.11, 4.13, 4.01, 2.83, 2.0], "anomaly": [-0.13, 1.5, 1.87, -1.11, -0.3, 0.96, 1.45, 0.64, 0.71, 1.12, -0.45, -1.0]}, "snow": {"total": [9.48, 17.39, 11.51, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.38], "days": [4, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 7]}}}, "2018": {"records": {"hottest": {"val": 100.5, "date": "June 28, 2018"}, "coldest": {"val": 9.5, "date": "January 10, 2018"}, "wettest": {"val": 1.13, "date": "November 28, 2018"}, "snowiest": {"val": 8.0, "date": "December 24, 2018"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [63.0, 64.2, 69.8, 81.5, 93.7, 100.5, 99.5, 99.0, 84.0, 78.3, 66.4, 59.2], "min": [9.5, 19.4, 22.3, 40.7, 52.7, 66.0, 61.5, 61.8, 52.6, 39.0, 21.0, 19.1], "hot_days": [0, 0, 0, 0, 1, 9, 8, 5, 0, 0, 0, 0], "freeze_days": [22, 11, 3, 0, 0, 0, 0, 0, 0, 0, 2, 19]}, "precip": {"totals": [4.28, 2.25, 3.19, 3.23, 2.28, 1.74, 1.2, 2.19, 0.31, 2.97, 3.95, 1.74], "anomaly": [1.26, -0.88, -0.03, 0.49, -0.38, -1.45, -1.78, -1.28, -3.11, 0.08, 0.67, -1.26]}, "snow": {"total": [7.18, 8.57, 2.48, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.72], "days": [6, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0, 3]}}}, "2019": {"records": {"hottest": {"val": 104.4, "date": "July 21, 2019"}, "coldest": {"val": -0.2, "date": "January 06, 2019"}, "wettest": {"val": 1.15, "date": "October 03, 2019"}, "snowiest": {"val": 11.15, "date": "February 27, 2019"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [64.2, 63.8, 72.2, 77.9, 89.7, 100.7, 104.4, 95.3, 86.6, 79.3, 66.0, 65.5], "min": [-0.2, 14.8, 15.4, 39.6, 53.8, 57.2, 63.4, 62.9, 50.7, 39.1, 23.9, 13.3], "hot_days": [0, 0, 0, 0, 0, 5, 12, 5, 0, 0, 0, 0], "freeze_days": [15, 16, 6, 0, 0, 0, 0, 0, 0, 0, 4, 11]}, "precip": {"totals": [3.61, 3.98, 4.06, 3.44, 4.94, 3.46, 3.41, 3.89, 3.18, 3.37, 2.91, 3.62], "anomaly": [0.59, 0.85, 0.84, 0.7, 2.29, 0.27, 0.43, 0.42, -0.24, 0.48, -0.37, 0.62]}, "snow": {"total": [3.51, 16.74, 0.57, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.64], "days": [3, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2]}}}, "2020": {"records": {"hottest": {"val": 102.4, "date": "July 07, 2020"}, "coldest": {"val": 8.3, "date": "December 21, 2020"}, "wettest": {"val": 1.48, "date": "November 19, 2020"}, "snowiest": {"val": 5.16, "date": "March 09, 2020"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [65.5, 65.9, 70.6, 79.4, 91.2, 101.9, 102.4, 97.1, 91.2, 76.9, 66.3, 62.3], "min": [10.4, 17.5, 15.0, 35.7, 44.1, 61.9, 62.8, 66.1, 52.1, 34.0, 24.2, 8.3], "hot_days": [0, 0, 0, 0, 1, 8, 13, 6, 1, 0, 0, 0], "freeze_days": [21, 13, 8, 0, 0, 0, 0, 0, 0, 0, 6, 21]}, "precip": {"totals": [4.29, 1.87, 4.77, 3.54, 3.28, 2.7, 2.98, 3.86, 1.48, 2.23, 5.33, 4.37], "anomaly": [1.27, -1.26, 1.55, 0.8, 0.62, -0.49, 0.0, 0.39, -1.94, -0.66, 2.05, 1.37]}, "snow": {"total": [5.83, 8.04, 9.99, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.31], "days": [4, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4]}}}, "2021": {"records": {"hottest": {"val": 101.5, "date": "July 28, 2021"}, "coldest": {"val": 9.2, "date": "December 24, 2021"}, "wettest": {"val": 7.15, "date": "September 01, 2021"}, "snowiest": {"val": 6.41, "date": "January 23, 2021"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [59.0, 62.3, 74.9, 81.2, 94.0, 92.7, 101.5, 90.6, 88.3, 78.4, 62.3, 62.4], "min": [13.0, 12.7, 28.2, 35.1, 48.3, 60.4, 57.7, 55.0, 49.3, 34.7, 28.5, 9.2], "hot_days": [0, 0, 0, 0, 1, 3, 12, 1, 0, 0, 0, 0], "freeze_days": [22, 14, 5, 0, 0, 0, 0, 0, 0, 0, 6, 20]}, "precip": {"totals": [2.25, 2.59, 3.15, 4.3, 2.68, 2.16, 1.92, 4.14, 9.7, 3.1, 2.57, 2.16], "anomaly": [-0.77, -0.54, -0.07, 1.56, 0.02, -1.03, -1.06, 0.67, 6.28, 0.21, -0.71, -0.84]}, "snow": {"total": [21.22, 8.6, 2.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.55], "days": [9, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5]}}}, "2022": {"records": {"hottest": {"val": 96.5, "date": "August 08, 2022"}, "coldest": {"val": 6.0, "date": "December 31, 2022"}, "wettest": {"val": 1.39, "date": "March 11, 2022"}, "snowiest": {"val": 5.44, "date": "January 25, 2022"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [57.8, 62.3, 62.9, 85.5, 85.9, 92.5, 96.2, 96.5, 86.8, 80.7, 68.2, 67.3], "min": [14.2, 13.2, 14.1, 41.8, 54.8, 58.8, 67.1, 62.5, 53.2, 36.6, 26.8, 6.0], "hot_days": [0, 0, 0, 0, 0, 4, 8, 10, 0, 0, 0, 0], "freeze_days": [20, 14, 6, 0, 0, 0, 0, 0, 0, 0, 1, 18]}, "precip": {"totals": [3.09, 1.42, 2.52, 3.68, 1.68, 3.08, 3.47, 4.78, 2.28, 2.57, 1.14, 3.73], "anomaly": [0.07, -1.71, -0.7, 0.94, -0.98, -0.11, 0.49, 1.31, -1.14, -0.32, -2.14, 0.73]}, "snow": {"total": [12.13, 5.07, 0.27, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.31], "days": [6, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 3]}}}, "2023": {"records": {"hottest": {"val": 97.2, "date": "June 17, 2023"}, "coldest": {"val": 9.3, "date": "February 08, 2023"}, "wettest": {"val": 2.06, "date": "June 27, 2023"}, "snowiest": {"val": 8.98, "date": "January 04, 2023"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [66.3, 57.3, 73.8, 74.1, 89.2, 97.2, 96.2, 89.6, 94.2, 80.8, 62.6, 78.7], "min": [12.3, 9.3, 28.5, 37.0, 47.7, 57.7, 64.3, 60.4, 50.1, 40.0, 22.4, 13.1], "hot_days": [0, 0, 0, 0, 0, 10, 10, 0, 1, 0, 0, 0], "freeze_days": [21, 16, 2, 0, 0, 0, 0, 0, 0, 0, 6, 15]}, "precip": {"totals": [2.66, 1.18, 1.87, 1.79, 2.06, 3.31, 3.63, 2.51, 2.94, 1.96, 1.87, 2.52], "anomaly": [-0.36, -1.95, -1.35, -0.95, -0.6, 0.12, 0.65, -0.96, -0.48, -0.93, -1.41, -0.48]}, "snow": {"total": [23.02, 0.17, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.8], "days": [9, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]}}}, "2024": {"records": {"hottest": {"val": 97.6, "date": "July 30, 2024"}, "coldest": {"val": 1.8, "date": "January 26, 2024"}, "wettest": {"val": 1.59, "date": "August 26, 2024"}, "snowiest": {"val": 4.76, "date": "January 22, 2024"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [55.5, 60.6, 71.7, 72.6, 91.5, 96.1, 97.6, 92.8, 84.3, 73.3, 69.7, 61.4], "min": [1.8, 13.7, 22.0, 35.2, 49.8, 60.3, 65.5, 56.0, 44.4, 38.2, 27.7, 7.6], "hot_days": [0, 0, 0, 0, 2, 10, 6, 3, 0, 0, 0, 0], "freeze_days": [20, 13, 7, 0, 0, 0, 0, 0, 0, 0, 3, 16]}, "precip": {"totals": [3.1, 5.15, 2.76, 0.85, 3.39, 5.68, 2.57, 4.87, 3.44, 4.67, 5.52, 3.03], "anomaly": [0.08, 2.02, -0.46, -1.89, 0.73, 2.48, -0.41, 1.4, 0.02, 1.78, 2.24, 0.03]}, "snow": {"total": [12.42, 1.69, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.76], "days": [6, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]}}}, "2025": {"records": {"hottest": {"val": 98.4, "date": "July 27, 2025"}, "coldest": {"val": 7.8, "date": "January 04, 2025"}, "wettest": {"val": 1.99, "date": "November 09, 2025"}, "snowiest": {"val": 6.39, "date": "December 07, 2025"}}, "charts": {"categories": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "temp": {"max": [59.6, 63.7, 73.0, 80.7, 92.3, 97.7, 98.4, 94.8, 90.5, 77.9, 70.0, 65.6], "min": [7.8, 14.5, 19.9, 40.0, 54.1, 58.5, 59.4, 59.4, 48.5, 38.8, 25.3, 17.4], "hot_days": [0, 0, 0, 0, 1, 6, 8, 8, 1, 0, 0, 0], "freeze_days": [20, 12, 9, 0, 0, 0, 0, 0, 0, 0, 2, 17]}, "precip": {"totals": [2.83, 3.46, 2.29, 2.79, 1.96, 2.79, 2.97, 2.09, 4.6, 1.59, 5.28, 4.74], "anomaly": [-0.19, 0.33, -0.93, 0.05, -0.7, -0.4, -0.01, -1.38, 1.18, -1.3, 2.0, 1.74]}, "snow": {"total": [5.66, 4.8, 3.07, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 11.62], "days": [3, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 5]}}}};
+        
+        // Global visual state
+        const state = {
+            year: 'all',
+            unit: 'imperial'
+        };
+
+        // Conversion utilities
+        function fToC(f) {
+            return (f - 32) * 5 / 9;
+        }
+        
+        function inToMm(inch) {
+            return inch * 25.4;
+        }
+        
+        let chartTemp, chartPrecip, chartSnow;
+
+        function updateMetricsCards() {
+            const data = weatherData[state.year];
+            const recs = data.records;
+            
+            const labelSuffix = state.year === 'all' ? 'Decade' : state.year;
+            
+            // Set labels
+            document.getElementById('label-hottest').textContent = `${labelSuffix} Hottest Day`;
+            document.getElementById('label-coldest').textContent = `${labelSuffix} Coldest Day`;
+            document.getElementById('label-wettest').textContent = `${labelSuffix} Wettest Day`;
+            document.getElementById('label-snowiest').textContent = `${labelSuffix} Snowiest Day`;
+            
+            // Format and convert values
+            let hottestVal = recs.hottest.val;
+            let coldestVal = recs.coldest.val;
+            let wettestVal = recs.wettest.val;
+            let snowiestVal = recs.snowiest.val;
+            
+            let tempUnit = "°F";
+            let lenUnit = "in";
+            
+            if (state.unit === 'metric') {
+                hottestVal = fToC(hottestVal);
+                coldestVal = fToC(coldestVal);
+                wettestVal = inToMm(wettestVal);
+                snowiestVal = inToMm(snowiestVal);
+                tempUnit = "°C";
+                lenUnit = "mm";
+            }
+            
+            document.getElementById('val-hottest').textContent = `${hottestVal.toFixed(1)} ${tempUnit}`;
+            document.getElementById('date-hottest').textContent = recs.hottest.date;
+            
+            document.getElementById('val-coldest').textContent = `${coldestVal.toFixed(1)} ${tempUnit}`;
+            document.getElementById('date-coldest').textContent = recs.coldest.date;
+            
+            document.getElementById('val-wettest').textContent = `${wettestVal.toFixed(2)} ${lenUnit}`;
+            document.getElementById('date-wettest').textContent = recs.wettest.date;
+            
+            document.getElementById('val-snowiest').textContent = `${snowiestVal.toFixed(2)} ${lenUnit}`;
+            document.getElementById('date-snowiest').textContent = recs.snowiest.date;
+        }
+
+        function updateCharts() {
+            const data = weatherData[state.year];
+            const categories = data.charts.categories;
+            const tempLabel = state.unit === 'metric' ? '°C' : '°F';
+            const lenLabel = state.unit === 'metric' ? 'mm' : 'in';
+            
+            // 1. Temperature Chart Update
+            let maxT = [...data.charts.temp.max];
+            let minT = [...data.charts.temp.min];
+            if (state.unit === 'metric') {
+                maxT = maxT.map(fToC);
+                minT = minT.map(fToC);
+            }
+            maxT = maxT.map(v => Math.round(v * 10) / 10);
+            minT = minT.map(v => Math.round(v * 10) / 10);
+            
+            const seriesTemp = [
+                { name: `Max Recorded Temp (${tempLabel})`, type: 'line', data: maxT },
+                { name: `Min Recorded Temp (${tempLabel})`, type: 'line', data: minT },
+                { name: 'Hot Days >90°F (Count)', type: 'column', data: data.charts.temp.hot_days },
+                { name: 'Freezing Days <32°F (Count)', type: 'column', data: data.charts.temp.freeze_days }
+            ];
+            
+            const chartTempTitle = state.year === 'all' 
+                ? 'Year-over-Year Temperature Extremes' 
+                : `${state.year} Temperature Extremes by Month`;
+            const chartTempSubtitle = state.year === 'all'
+                ? 'Annual peak heat vs deep freeze values compared to counts of extreme hot/freezing days'
+                : 'Monthly peak heat vs deep freeze values compared to counts of extreme hot/freezing days';
+                
+            document.querySelector('#chart-temp-card .chart-header h2').textContent = chartTempTitle;
+            document.querySelector('#chart-temp-card .chart-header p').textContent = chartTempSubtitle;
+            
+            chartTemp.updateOptions({
+                series: seriesTemp,
+                xaxis: { categories: categories },
+                yaxis: [
+                    {
+                        title: { text: `Temperature (${tempLabel})`, style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    },
+                    {
+                        opposite: true,
+                        title: { text: 'Days (Count)', style: { color: '#f2a900', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    }
+                ]
+            });
+            
+            // 2. Precipitation Chart Update
+            let precipAnomalyData = [...data.charts.precip.anomaly];
+            if (state.unit === 'metric') {
+                precipAnomalyData = precipAnomalyData.map(inToMm);
+            }
+            precipAnomalyData = precipAnomalyData.map(v => Math.round(v * 100) / 100);
+            
+            let seriesPrecipName = state.year === 'all' 
+                ? `Annual Anomaly (${lenLabel})` 
+                : `Monthly Anomaly (${lenLabel})`;
+                
+            const chartPrecipTitle = state.year === 'all'
+                ? 'Precipitation Anomalies'
+                : `${state.year} Precipitation Anomalies by Month`;
+                
+            let chartPrecipSubtitle = '';
+            if (state.year === 'all') {
+                const meanPrecipVal = state.unit === 'metric' ? inToMm(weatherData.all.mean_annual_precip) : weatherData.all.mean_annual_precip;
+                chartPrecipSubtitle = `Deviations (${lenLabel}) from the 10-year average annual precipitation (${meanPrecipVal.toFixed(2)} ${lenLabel})`;
+            } else {
+                chartPrecipSubtitle = `Monthly deviations (${lenLabel}) from the 10-year average monthly precipitation`;
+            }
+            
+            document.querySelector('#chart-precip-card .chart-header h2').textContent = chartPrecipTitle;
+            document.querySelector('#chart-precip-card .chart-header p').textContent = chartPrecipSubtitle;
+            
+            chartPrecip.updateOptions({
+                series: [{
+                    name: seriesPrecipName,
+                    data: precipAnomalyData
+                }],
+                xaxis: { categories: categories },
+                yaxis: {
+                    title: { text: `Deviation (${lenLabel})`, style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                    labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                }
+            });
+            
+            // 3. Snowfall Chart Update
+            let snowTot = [...data.charts.snow.total];
+            if (state.unit === 'metric') {
+                snowTot = snowTot.map(inToMm);
+            }
+            snowTot = snowTot.map(v => Math.round(v * 100) / 100);
+            
+            const seriesSnow = [
+                { name: `Total Snowfall (${lenLabel})`, type: 'area', data: snowTot },
+                { name: 'Snowy Days (Count)', type: 'line', data: data.charts.snow.days }
+            ];
+            
+            const chartSnowTitle = state.year === 'all'
+                ? 'Annual Snowfall Volumes & Days'
+                : `${state.year} Snowfall Volumes & Days by Month`;
+            const chartSnowSubtitle = state.year === 'all'
+                ? `Total accumulated snowfall (${lenLabel}) vs count of snowy days per winter season`
+                : `Total accumulated snowfall (${lenLabel}) vs count of snowy days per month`;
+                
+            document.querySelector('#chart-snow-card .chart-header h2').textContent = chartSnowTitle;
+            document.querySelector('#chart-snow-card .chart-header p').textContent = chartSnowSubtitle;
+            
+            chartSnow.updateOptions({
+                series: seriesSnow,
+                xaxis: { categories: categories },
+                yaxis: [
+                    {
+                        title: { text: `Total Snowfall (${lenLabel})`, style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    },
+                    {
+                        opposite: true,
+                        title: { text: 'Snowy Days (Count)', style: { color: '#3b82f6', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    }
+                ]
+            });
+        }
+
+        function initCharts() {
+            const data = weatherData.all;
+            const chartTheme = {
+                mode: 'light',
+                palette: 'palette1'
+            };
+
+            // 1. YoY Temp Chart
+            const optionsTemp = {
+                series: [
+                    { name: 'Max Recorded Temp (°F)', type: 'line', data: data.charts.temp.max },
+                    { name: 'Min Recorded Temp (°F)', type: 'line', data: data.charts.temp.min },
+                    { name: 'Hot Days >90°F (Count)', type: 'column', data: data.charts.temp.hot_days },
+                    { name: 'Freezing Days <32°F (Count)', type: 'column', data: data.charts.temp.freeze_days }
+                ],
+                chart: {
+                    height: 380,
+                    type: 'line',
+                    toolbar: { show: false },
+                    background: 'transparent'
+                },
+                theme: chartTheme,
+                stroke: {
+                    width: [4, 4, 0, 0],
+                    curve: 'smooth'
+                },
+                colors: ['#d9534f', '#002d62', '#f2a900', '#60a5fa'],
+                plotOptions: {
+                    bar: {
+                        columnWidth: '40%',
+                        opacity: 0.35
+                    }
+                },
+                fill: {
+                    opacity: [1, 1, 0.45, 0.45]
+                },
+                xaxis: {
+                    categories: data.charts.categories,
+                    labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                },
+                yaxis: [
+                    {
+                        title: { text: 'Temperature (°F)', style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    },
+                    {
+                        opposite: true,
+                        title: { text: 'Days (Count)', style: { color: '#f2a900', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    }
+                ],
+                grid: { borderColor: '#e2e8f0' },
+                legend: {
+                    position: 'top',
+                    horizontalAlign: 'center',
+                    labels: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' }
+                }
+            };
+            chartTemp = new ApexCharts(document.querySelector("#chart-temp"), optionsTemp);
+            chartTemp.render();
+
+            // 2. YoY Precipitation Anomaly
+            const optionsPrecip = {
+                series: [{
+                    name: 'Annual Anomaly (in)',
+                    data: data.charts.precip.anomaly
+                }],
+                chart: {
+                    height: 320,
+                    type: 'bar',
+                    toolbar: { show: false },
+                    background: 'transparent'
+                },
+                theme: chartTheme,
+                colors: ['#002d62'],
+                plotOptions: {
+                    bar: {
+                        colors: {
+                            ranges: [
+                                { from: -5000, to: 0, color: '#f2a900' },
+                                { from: 0, to: 5000, color: '#002d62' }
+                            ]
+                        },
+                        columnWidth: '55%'
+                    }
+                },
+                xaxis: {
+                    categories: data.charts.categories,
+                    labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                },
+                yaxis: {
+                    title: { text: 'Deviation from Mean (in)', style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                    labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                },
+                grid: { borderColor: '#e2e8f0' },
+                legend: { show: false }
+            };
+            chartPrecip = new ApexCharts(document.querySelector("#chart-precip"), optionsPrecip);
+            chartPrecip.render();
+
+            // 3. YoY Snowfall Trend
+            const optionsSnow = {
+                series: [
+                    { name: 'Total Snowfall (in)', type: 'area', data: data.charts.snow.total },
+                    { name: 'Snowy Days (Count)', type: 'line', data: data.charts.snow.days }
+                ],
+                chart: {
+                    height: 320,
+                    type: 'line',
+                    toolbar: { show: false },
+                    background: 'transparent'
+                },
+                theme: chartTheme,
+                colors: ['#002d62', '#3b82f6'],
+                stroke: {
+                    width: [3, 3],
+                    curve: 'smooth'
+                },
+                fill: {
+                    type: ['gradient', 'solid'],
+                    gradient: {
+                        shadeIntensity: 1,
+                        opacityFrom: 0.35,
+                        opacityTo: 0.02,
+                        stops: [0, 95, 100]
+                    }
+                },
+                xaxis: {
+                    categories: data.charts.categories,
+                    labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                },
+                yaxis: [
+                    {
+                        title: { text: 'Total Snowfall (in)', style: { color: '#002d62', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    },
+                    {
+                        opposite: true,
+                        title: { text: 'Snowy Days (Count)', style: { color: '#3b82f6', fontFamily: 'Inter, Arial, sans-serif' } },
+                        labels: { style: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' } }
+                    }
+                ],
+                grid: { borderColor: '#e2e8f0' },
+                legend: {
+                    position: 'top',
+                    labels: { colors: '#334155', fontFamily: 'Inter, Arial, sans-serif' }
+                }
+            };
+            chartSnow = new ApexCharts(document.querySelector("#chart-snow"), optionsSnow);
+            chartSnow.render();
+        }
+
+        // Setup page controls and initial render
+        document.addEventListener("DOMContentLoaded", () => {
+            initCharts();
+            updateMetricsCards();
+            
+            // Set initial precipitation anomaly average subtitle
+            const meanPrecipVal = weatherData.all.mean_annual_precip;
+            document.querySelector('#chart-precip-card .chart-header p').textContent = `Deviations (in) from the 10-year average annual precipitation (${meanPrecipVal.toFixed(2)} in)`;
+            
+            // Year selection dropdown event listener
+            const yearSelect = document.getElementById('year-select');
+            yearSelect.addEventListener('change', (e) => {
+                state.year = e.target.value;
+                updateMetricsCards();
+                updateCharts();
+            });
+            
+            // Measurement unit toggles event listeners
+            const btnImperial = document.getElementById('btn-imperial');
+            const btnMetric = document.getElementById('btn-metric');
+            
+            btnImperial.addEventListener('click', () => {
+                if (state.unit !== 'imperial') {
+                    state.unit = 'imperial';
+                    btnImperial.classList.add('active');
+                    btnMetric.classList.remove('active');
+                    updateMetricsCards();
+                    updateCharts();
+                }
+            });
+            
+            btnMetric.addEventListener('click', () => {
+                if (state.unit !== 'metric') {
+                    state.unit = 'metric';
+                    btnMetric.classList.add('active');
+                    btnImperial.classList.remove('active');
+                    updateMetricsCards();
+                    updateCharts();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
